@@ -1,13 +1,26 @@
 name: Deploy Static file on s3 bucket
 on:
     push:
-        branches: [main]
+        branches: [react-deployon-s3]
 jobs:
-    deploy:
+    Upload-react-file-on-s3-bucket:
         runs-on: ubuntu-latest
         steps:
         - name: checkout code
           uses: actions/checkout@v4
+
+        - name: Setup Node
+          uses: actions/setup-node@v4
+          with:
+            node-version: 24
+            cache: npm
+
+        - name: Install pkg
+          run: npm install 
+        
+        - name: make build
+          run: npm run build # it will create dist folder
+
 
         - name: Configure aws credential
           uses: aws-actions/configure-aws-credentials@v6
@@ -17,4 +30,4 @@ jobs:
             aws-region: ${{ secrets.AWS_REGION }}
             
         - name: Upload on s3 bucket
-          run: aws s3 sync .  s3://${{ secrets.AWS_BUCKET_NAME}} --delete  --exclude ".*" --exclude ".*/**" # --delete: pahale se kuch rakha to delete. --exclude flags to skip hidden files and folders during the sync.
+          run: aws s3 sync ./dist  s3://${{ secrets.AWS_BUCKET_NAME}} --delete # --delete: pahale se kuch rakha to delete. 
